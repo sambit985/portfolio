@@ -22,17 +22,28 @@ const Contact = () => {
       return;
     }
     setSending(true);
-    // mock: save to localStorage
-    const existing = JSON.parse(localStorage.getItem("portfolio_messages") || "[]");
-    existing.push({ ...form, at: new Date().toISOString() });
-    localStorage.setItem("portfolio_messages", JSON.stringify(existing));
-    setTimeout(() => {
-      toast.success("Message sent", {
-        description: `Thanks ${form.name}! I'll get back to you within 24 hours.`,
+    try{
+      //call api to send email
+      const response = await fetch("http://localhost:5000/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
       });
-      setForm({ name: "", email: "", subject: "", message: "" });
+      const data = await response.json();
+      if(response.ok){
+        toast.success(data.message);
+        setForm({ name: "", email: "", subject: "", message: "" });
+      }else{
+        toast.error(data.message);
+      }
+    }catch(error){
+      console.error("Error sending message:", error);
+      toast.error("Failed to send message. Please try again later.");
+    } finally {
       setSending(false);
-    }, 800);
+    }
   };
 
   return (
